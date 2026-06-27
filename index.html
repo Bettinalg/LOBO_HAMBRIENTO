@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ES">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LOBO HAMBRIENTO - EDICIÓN ALFA</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', 'Andika', sans-serif;
+            text-transform: uppercase;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background-color: #F0F7F4;
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        #contenedor-juego {
+            background-color: #FFFFFF;
+            width: 100%;
+            max-width: 800px;
+            border: 6px solid #FF9800;
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        #cabecera {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 4px dashed #FFB74D;
+            padding-bottom: 10px;
+        }
+
+        .btn-audio {
+            background-color: #0288D1;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #01579B;
+        }
+
+        .btn-audio:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        #titulo-nivel {
+            font-size: 18px;
+            color: #4A4A4A;
+            font-weight: bold;
+            text-align: center;
+            max-width: 60%;
+        }
+
+        #pantalla-activa {
+            width: 100%;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .consigna {
+            font-size: 22px;
+            color: #D84315;
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .avatar-marcador {
+            width: 120px;
+            height: 120px;
+            background-color: #FFF3E0;
+            border: 4px solid #FFB74D;
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 50px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .bloque-letras {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .letra-ficha {
+            background-color: #4CAF50;
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 3px solid #388E3C;
+            box-shadow: 0 4px 0 #1B5E20;
+        }
+
+        .letra-ficha.vacia {
+            background-color: #E0E0E0;
+            border: 3px dashed #9E9E9E;
+            box-shadow: none;
+            color: #9E9E9E;
+            font-size: 24px;
+        }
+
+        .opcion-bloque {
+            background-color: #FFF;
+            border: 4px solid #FF9800;
+            border-radius: 15px;
+            padding: 12px 20px;
+            font-size: 20px;
+            font-weight: bold;
+            margin: 8px;
+            width: 85%;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #F57C00;
+        }
+
+        .opcion-bloque:active {
+            transform: translateY(3px);
+            box-shadow: none;
+        }
+
+        .btn-sub-menu {
+            background-color: #00bcd4;
+            border-color: #0097a7;
+            color: white;
+            box-shadow: 0 5px 0 #006064;
+        }
+
+        .btn-menu-principal {
+            background-color: #e91e63;
+            border-color: #c2185b;
+            color: white;
+            box-shadow: 0 5px 0 #880e4f;
+        }
+
+        #barra-progreso-contenedor {
+            width: 100%;
+            background-color: #E0E0E0;
+            height: 22px;
+            border-radius: 15px;
+            margin-top: 25px;
+            overflow: hidden;
+            border: 2px solid #9E9E9E;
+        }
+
+        #barra-progreso-llenado {
+            width: 5%;
+            height: 100%;
+            background-color: #FF9800;
+            transition: width 0.4s ease;
+        }
+
+        #feedback {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(255, 255, 255, 0.96);
+            border-radius: 20px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            text-align: center;
+            padding: 20px;
+        }
+
+        #feedback-texto {
+            font-size: 26px;
+            font-weight: bold;
+            color: #E65100;
+            margin-bottom: 20px;
+        }
+
+        #feedback-icono {
+            font-size: 70px;
+            margin-bottom: 20px;
+            animation: brinco 0.6s infinite alternate;
+        }
+
+        .btn-siguiente {
+            background-color: #FF9800;
+            color: white;
+            font-size: 22px;
+            padding: 12px 35px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #E65100;
+            font-weight: bold;
+        }
+
+        .btn-volver-atras {
+            background-color: #90A4AE;
+            color: white;
+            font-size: 16px;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 15px;
+            box-shadow: 0 3px 0 #607D8B;
+        }
+
+        #pie-institucional {
+            margin-top: 20px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #555555;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+
+        @keyframes brinco {
+            from { transform: translateY(0); }
+            to { transform: translateY(-12px); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="contenedor-juego">
+    <div id="cabecera">
+        <button class="btn-audio" onclick="reproducirConsigna()">🔊</button>
+        <div id="titulo-nivel">MENÚ PRINCIPAL</div>
+        <div style="font-size: 22px;">⭐ <span id="puntos">0</span></div>
+    </div>
+
+    <div id="pantalla-activa"></div>
+
+    <div id="barra-progreso-contenedor">
+        <div id="barra-progreso-llenado"></div>
+    </div>
+
+    <div id="feedback">
+        <div id="feedback-icono">🎉</div>
+        <div id="feedback-texto">¡EXCELENTE!</div>
+        <button class="btn-siguiente" id="btn-feedback-accion" onclick="avanzarLogicaSiguiente()">CONTINUAR</button>
+    </div>
+</div>
+
+<div id="pie-institucional">EP N° 30-Mercedes-ALFA</div>
+
+<script>
+    // BANCO DE DATOS ADAPTADO COMPLETO AL CUENTO "LOBO HAMBRIENTO"
+    const BANCO_PALABRAS = [
+        { p: "LOBO", i: "🐺" }, { p: "SOL", i: "☀️" }, { p: "DIARIO", i: "📰" },
+        { p: "CAFÉ", i: "☕" }, { p: "JABALÍ", i: "🐗" }, { p: "ELEFANTE", i: "🐘" },
+        { p: "ANTEOJOS", i: "👓" }, { p: "PAJARITO", i: "🐦" }, { p: "MEDIALUNAS", i: "🥐" }
+    ];
+
+    const BANCO_ORACIONES = [
+        "EL LOBO TIENE HAMBRE", "EL LOBO ES DISTRAÍDO", "EL LOBO LEE EL DIARIO", 
+        "EL LOBO TIENE ANTEOJOS", "EL LOBO BUSCA AL ELEFANTE", "EL PAJARITO LE HABLA AL LOBO",
+        "EL LOBO BUSCA AL JABALÍ", "EL LOBO VA AL BAR", "EL LOBO PIDE CAFÉ"
+    ];
+
+    const PREGUNTAS_COMPRENSION = [
+        { q: "¿QUÉ TIENE EL LOBO AL EMPEZAR EL CUENTO?", o: ["MUCHO HAMBRE", "MUCHO SUEÑO"], r: "MUCHO HAMBRE" },
+        { q: "¿QUÉ ANIMAL QUERÍA COMERSE POR LA MAÑANA?", o: ["UN ELEFANTE", "UN RATÓN"], r: "UN ELEFANTE" },
+        { q: "¿POR QUÉ EL LOBO NO ATACA A LOS PAJARITOS?", o: ["PORQUE ES MUY DISTRAÍDO", "PORQUE ES BUENO"], r: "PORQUE ES MUY DISTRAÍDO" },
+        { q: "¿QUIÉNES PERSIGUEN AL LOBO AL FINAL DEL BOSQUE?", o: ["VEINTE JABALÍES ENOJADOS", "DOS ELEFANTES GRANDES"], r: "VEINTE JABALÍES ENOJADOS" },
+        { q: "DÓNDE TERMINA EL LOBO MERENDANDO?", o: ["EN UN CAFÉ", "EN UNA CUEVA"], r: "EN UN CAFÉ" },
+        { q: "¿QUÉ PIDIÓ EL LOBO PARA COMER SIN PLUMAS?", o: ["UN CAFÉ CON MEDIALUNAS", "UN PLATO DE HOJAS"], r: "UN CAFÉ CON MEDIALUNAS" }
+    ];
+
+    let faseActual = "MENU_PRINCIPAL";
+    let subFase = "";
+    let indicePalabra = 0;
+    let indiceOracion = 0;
+    let indicePregunta = 0;
+    let puntaje = 0;
+    let consignaVoz = "";
+    let letrasEsperadas = [];
+    let cuentaLetrasValidas = 0;
+
+    window.onload = function() {
+        mostrarMenuPrincipal();
+    };
+
+    function mostrarMenuPrincipal() {
+        faseActual = "MENU_PRINCIPAL";
+        document.getElementById('titulo-nivel').innerText = "LOBO HAMBRIENTO";
+        let area = document.getElementById('pantalla-activa');
+        area.innerHTML = `
+            <p class="consigna">ELEGÍ UN NIVEL PARA JUGAR CON EL LOBO</p>
+            <button class="opcion-bloque btn-menu-principal" onclick="mostrarSubMenu(1)">NIVEL 1: PALABRAS 🐺</button>
+            <button class="opcion-bloque btn-menu-principal" onclick="mostrarSubMenu(2)">NIVEL 2: ORACIONES 📖</button>
+            <button class="opcion-bloque btn-menu-principal" onclick="mostrarSubMenu(3)">NIVEL 3: COMPRENSIÓN 🧠</button>
+        `;
+        consignaVoz = "ELEGÍ UN NIVEL DE JUEGO TOCANDO LA PANTALLA.";
+        reproducirConsigna();
+    }
+
+    function mostrarSubMenu(nivel) {
+        let area = document.getElementById('pantalla-activa');
+        if(nivel === 1) {
+            document.getElementById('titulo-nivel').innerText = "NIVEL 1 - PALABRAS";
+            area.innerHTML = `
+                <p class="consigna">ELEGÍ LA ACTIVIDAD</p>
+                <button class="opcion-bloque btn-sub-menu" onclick="iniciarActividad('ARMAR_PALABRAS')">OPCIÓN A: ARMAR PALABRAS 🔠</button>
+                <button class="opcion-bloque btn-sub-menu" onclick="iniciarActividad('LETRA_FALTA')">OPCIÓN B: VOCAL QUE FALTA ✏️</button>
+                <button class="btn-volver-atras" onclick="mostrarMenuPrincipal()">⬅ VOLVER</button>
+            `;
+        } else if(nivel === 2) {
+            document.getElementById('titulo-nivel').innerText = "NIVEL 2 - ORACIONES";
+            area.innerHTML = `
+                <p class="consigna">ELEGÍ LA ACTIVIDAD</p>
+                <button class="opcion-bloque btn-sub-menu" onclick="iniciarActividad('ARMAR_ORACIONES')">OPCIÓN A: ARMAR ORACIONES 📖</button>
+                <button class="btn-volver-atras" onclick="mostrarMenuPrincipal()">⬅ VOLVER</button>
+            `;
+        } else if(nivel === 3) {
+            document.getElementById('titulo-nivel').innerText = "NIVEL 3 - EXPERTO";
+            area.innerHTML = `
+                <p class="consigna">PREGUNTAS DEL CUENTO</p>
+                <button class="opcion-bloque btn-sub-menu" onclick="iniciarActividad('PREGUNTAS_COMPRENSION')">RESPONDER TRIVIA 🧠</button>
+                <button class="btn-volver-atras" onclick="mostrarMenuPrincipal()">⬅ VOLVER</button>
+            `;
+        }
+        consignaVoz = "SELECCIONÁ LA ACTIVIDAD QUE QUERÉS RESOLVER.";
+        reproducirConsigna();
+    }
+
+    function iniciarActividad(tipo) {
+        subFase = tipo;
+        indicePalabra = 0;
+        indiceOracion = 0;
+        indicePregunta = 0;
+        ejecutarFlujoRuta();
+    }
+
+    function ejecutarFlujoRuta() {
+        let area = document.getElementById('pantalla-activa');
+        area.innerHTML = "";
+
+        if (subFase === "ARMAR_PALABRAS") {
+            if(indicePalabra >= BANCO_PALABRAS.length) { finalizarSubActividad(1); return; }
+            document.getElementById('titulo-nivel').innerText = `NIVEL 1: ARMAR PALABRA ${indicePalabra + 1}/${BANCO_PALABRAS.length}`;
+            let item = BANCO_PALABRAS[indicePalabra];
+            letrasEsperadas = item.p.split("");
+            cuentaLetrasValidas = 0;
+            let mezcladas = [...letrasEsperadas].sort(() => Math.random() - 0.5);
+
+            area.innerHTML = `
+                <p class="consigna">ORDENÁ LAS LETRAS DE LA PALABRA</p>
+                <div class="avatar-marcador">${item.i}</div>
+                <div class="bloque-letras" id="casilleros-letras">${letrasEsperadas.map(()=>`<span class="letra-ficha vacia"></span>`).join("")}</div>
+                <div class="bloque-letras">${mezcladas.map(l=>`<button class="letra-ficha" onclick="validarLetraMover(this, '${l}')">${l}</button>`).join("")}</div>
+                <button class="btn-volver-atras" onclick="mostrarSubMenu(1)">⬅ CAMBIAR</button>
+            `;
+            consignaVoz = `ORDENÁ LAS LETRAS DE LA PALABRA ${item.p}.`;
+        } 
+        
+        else if (subFase === "LETRA_FALTA") {
+            if(indicePalabra >= BANCO_PALABRAS.length) { finalizarSubActividad(1); return; }
+            document.getElementById('titulo-nivel').innerText = `NIVEL 1: VOCALES ${indicePalabra + 1}/${BANCO_PALABRAS.length}`;
+            let item = BANCO_PALABRAS[indicePalabra];
+            
+            let arrLetras = item.p.split("");
+            let vocalSacada = "";
+            let indiceVocal = -1;
+            for(let i=0; i<arrLetras.length; i++){
+                if(["A","E","I","O","U"].includes(arrLetras[i])){
+                    vocalSacada = arrLetras[i];
+                    indiceVocal = i;
+                    break;
+                }
+            }
+            if(indiceVocal === -1) { vocalSacada = arrLetras[arrLetras.length-1]; indiceVocal = arrLetras.length-1; }
+            
+            let estructuraHtml = arrLetras.map((l, idx) => {
+                if(idx === indiceVocal) return `<span class="letra-ficha vacia" id="vocal-h">?</span>`;
+                return `<span class="letra-ficha" style="background-color:#90A4AE; border-color:#78909C;">${l}</span>`;
+            }).join("");
+
+            let opcionesVocales = ["A","E","I","O","U"];
+
+            area.innerHTML = `
+                <p class="consigna">¿QUÉ VOCAL FALTA EN ESTA PALABRA?</p>
+                <div class="avatar-marcador">${item.i}</div>
+                <div class="bloque-letras">${estructuraHtml}</div>
+                <div class="bloque-letras">
+                    ${opcionesVocales.map(v => `<button class="letra-ficha" style="background-color:#FF7043; border-color:#F4511E; box-shadow: 0 4px 0 #D84315;" onclick="validarVocalFaltante('${v}', '${vocalSacada}')">${v}</button>`).join("")}
+                </div>
+                <button class="btn-volver-atras" onclick="mostrarSubMenu(1)">⬅ CAMBIAR</button>
+            `;
+            consignaVoz = `¿QUÉ VOCAL LE FALTA A LA PALABRA ${item.p}?`;
+        }
+
+        else if (subFase === "ARMAR_ORACIONES") {
+            if(indiceOracion >= BANCO_ORACIONES.length) { finalizarSubActividad(2); return; }
+            document.getElementById('titulo-nivel').innerText = `NIVEL 2: ORACIÓN ${indiceOracion + 1}/${BANCO_ORACIONES.length}`;
+            let oracionTexto = BANCO_ORACIONES[indiceOracion];
+            let perfectas = oracionTexto.split(" ");
+            window.usuarioOracionRuta = [];
+            let mezcladas = [...perfectas].sort(() => Math.random() - 0.5);
+
+            area.innerHTML = `
+                <p class="consigna">ARMÁ LA ORACIÓN TOCANDO LAS PALABRAS</p>
+                <div class="avatar-marcador">📖</div>
+                <div class="opcion-bloque" style="background-color: #FFF3E0; border-color: #FF9800;" id="pizarra-oracion">...</div>
+                <div class="bloque-letras">${mezcladas.map(p => `<button class="opcion-bloque" style="width:auto; font-size:16px;" onclick="validarPalabraOracion(this, '${p}', '${oracionTexto}')">${p}</button>`).join("")}</div>
+                <button class="btn-volver-atras" onclick="mostrarSubMenu(2)">⬅ CAMBIAR</button>
+            `;
+            consignaVoz = "CONSTRUÍ LA ORACIÓN TOCANDO CADA PALABRA EN ORDEN.";
+        }
+
+        else if (subFase === "PREGUNTAS_COMPRENSION") {
+            if(indicePregunta >= PREGUNTAS_COMPRENSION.length) { finalizarSubActividad(3); return; }
+            document.getElementById('titulo-nivel').innerText = `NIVEL 3: TRIVIA ${indicePregunta + 1}/${PREGUNTAS_COMPRENSION.length}`;
+            let item = PREGUNTAS_COMPRENSION[indicePregunta];
+            let opcionesMezcladas = [...item.o].sort(() => Math.random() - 0.5);
+
+            area.innerHTML = `
+                <p class="consigna" style="font-size:18px;">${item.q}</p>
+                <div class="avatar-marcador">🧠</div>
+                ${opcionesMezcladas.map(opt => `<button class="opcion-bloque" onclick="validarOpcionGenerica('${opt}', '${item.r}')">${opt}</button>`).join("")}
+                <button class="btn-volver-atras" onclick="mostrarSubMenu(3)">⬅ CAMBIAR</button>
+            `;
+            consignaVoz = item.q;
+        }
+
+        reproducirConsigna();
+        
+        let actual = indicePalabra + indiceOracion + indicePregunta + 1;
+        let porc = Math.min(100, Math.max(10, Math.floor((actual / 12) * 100)));
+        document.getElementById('barra-progreso-llenado').style.width = porc + "%";
+    }
+
+    function validarLetraMover(boton, letra) {
+        if(letra === letrasEsperadas[cuentaLetrasValidas]) {
+            let huecos = document.getElementById('casilleros-letras').getElementsByClassName('letra-ficha');
+            huecos[cuentaLetrasValidas].innerText = letra;
+            huecos[cuentaLetrasValidas].classList.remove('vacia');
+            boton.style.visibility = "hidden";
+            cuentaLetrasValidas++;
+            if(cuentaLetrasValidas === letrasEsperadas.length) {
+                mostrarFeedback(`¡MUY BIEN! ESCRIBISTE ${BANCO_PALABRAS[indicePalabra].p}`, "🎉");
+            }
+        } else {
+            mostrarFeedback("ESA LETRA NO VA AHÍ. ¡PROBÁ OTRA!", "❌", true);
+        }
+    }
+
+    function validarVocalFaltante(vocalTocada, vocalReal) {
+        if(vocalTocada === vocalReal) {
+            document.getElementById('vocal-h').innerText = vocalReal;
+            document.getElementById('vocal-h').classList.remove('vacia');
+            mostrarFeedback(`¡EXCELENTE! LA VOCAL ERA LA ${vocalReal}`, "🎉");
+        } else {
+            mostrarFeedback("ESA VOCAL NO QUEDA BIEN AHÍ. INTENTÁ OTRA.", "❌", true);
+        }
+    }
+
+    function validarPalabraOracion(boton, palabra, oracionCompleta) {
+        let arrCorrecto = oracionCompleta.split(" ");
+        let sigPos = window.usuarioOracionRuta.length;
+        if(palabra === arrCorrecto[sigPos]) {
+            window.usuarioOracionRuta.push(palabra);
+            document.getElementById('pizarra-oracion').innerText = window.usuarioOracionRuta.join(" ");
+            boton.style.visibility = "hidden";
+            if(window.usuarioOracionRuta.length === arrCorrecto.length) {
+                mostrarFeedback(oracionCompleta, "🌟");
+            }
+        } else {
+            mostrarFeedback("ESA PALABRA NO VA EN ESE ORDEN.", "❌", true);
+        }
+    }
+
+    function validarOpcionGenerica(seleccionada, respuestaReal) {
+        if(seleccionada === respuestaReal) {
+            mostrarFeedback("¡EXCELENTE! RESPUESTA CORRECTA.", "🎉");
+        } else {
+            mostrarFeedback("ESA NO ES LA RESPUESTA CORRECTA. INTENTÁ OTRA VEZ.", "❌", true);
+        }
+    }
+
+    function mostrarFeedback(saludo, icono, esError = false) {
+        const fb = document.getElementById('feedback');
+        document.getElementById('feedback-texto').innerText = saludo;
+        document.getElementById('feedback-icono').innerText = icono;
+        
+        if (esError) {
+            document.getElementById('feedback-texto').style.color = "#E53935";
+            document.getElementById('btn-feedback-accion').innerText = "VOLVER A INTENTAR";
+            document.getElementById('btn-feedback-accion').onclick = function() { fb.style.display = 'none'; };
+        } else {
+            document.getElementById('feedback-texto').style.color = "#2E7D32";
+            document.getElementById('btn-feedback-accion').innerText = "CONTINUAR";
+            document.getElementById('btn-feedback-accion').onclick = function() { fb.style.display = 'none'; avanzarLogicaSiguiente(); };
+            puntaje += 10;
+            document.getElementById('puntos').innerText = puntaje;
+        }
+        fb.style.display = 'flex';
+        if ('speechSynthesis' in window) {
+            let ut = new SpeechSynthesisUtterance(saludo.toLowerCase());
+            ut.lang = 'es-AR';
+            window.speechSynthesis.speak(ut);
+        }
+    }
+
+    function avanzarLogicaSiguiente() {
+        if (subFase === "ARMAR_PALABRAS" || subFase === "LETRA_FALTA") {
+            indicePalabra++;
+        } else if (subFase === "ARMAR_ORACIONES") {
+            indiceOracion++;
+        } else if (subFase === "PREGUNTAS_COMPRENSION") {
+            indicePregunta++;
+        }
+        ejecutarFlujoRuta();
+    }
+
+    function finalizarSubActividad(nivelRegreso) {
+        let area = document.getElementById('pantalla-activa');
+        document.getElementById('titulo-nivel').innerText = "¡FELICITACIONES!";
+        document.getElementById('barra-progreso-llenado').style.width = "100%";
+        
+        area.innerHTML = `
+            <div style="background-color: #FFF9C4; border: 8px double #FF9800; padding: 25px; border-radius: 15px; text-align: center; width: 100%;">
+                <h1 style="color: #E65100; font-size: 28px; margin: 0 0 10px 0;">🏅 DIPLOMA ALFA 🏅</h1>
+                <p style="font-size: 18px; font-weight: bold; color: #2E7D32;">¡CUMPLISTE LA ACTIVIDAD CON ÉXITO!</p>
+                <h2 style="color: #F57C00; font-size: 20px;">EXPLORADOR DEL MUNDO DEL LOBO</h2>
+                <div style="font-size: 55px; margin: 15px 0;">🐺✨🐦✨🥐</div>
+                <button class="opcion-bloque btn-sub-menu" style="width:100%; margin-top:10px;" onclick="mostrarSubMenu(${nivelRegreso})">VOLVER A LAS OPCIONES</button>
+                <button class="opcion-bloque btn-menu-principal" style="width:100%;" onclick="mostrarMenuPrincipal()">IR AL MENÚ PRINCIPAL 🏠</button>
+            </div>
+        `;
+        consignaVoz = "¡excelente! cumpliste toda la actividad con éxito. felicitaciones.";
+        reproducirConsigna();
+    }
+
+    function reproducirConsigna() {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            let utterance = new SpeechSynthesisUtterance(consignaVoz.toLowerCase());
+            utterance.lang = 'es-AR';
+            utterance.rate = 0.85;
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+</script>
+
+</body>
+</html>
